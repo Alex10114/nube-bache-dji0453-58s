@@ -1,0 +1,15 @@
+DJI_0453 · 58 s | Nube final e insumos para inferencia
+
+Nube_Final_DJI_0453_58s.xyz: 57197 filas, X Y Z en metros locales aproximados. Proyección reducida a un origen local, el XYZ de la nube final se conserva sin mover ni añadir puntos. La Z de la tapa fue modelada al ras; no se validó una profundidad en campo.
+
+xyz.mat y rgb.png son pareja y deben abrirse juntos en Gabriel. xyz.mat contiene solo xyzPoints (double, 1028×1730×3), en milímetros de cámara (X derecha, Y abajo, Z hacia la escena). La imagen es un fotograma original recortado y reducido con un factor uniforme. El reproyectado contiene 44437 puntos de la nube final; conserva 8860/8860 de la depresión en la envolvente revisada. NaN significa posición sin observación y no se debe sustituir por cero. Puede requerirse un lector que admita NaN. A resolución RGB los puntos ocupan menos píxeles que la textura de la foto: no confundir esa proporción con cobertura del bache.
+
+tapa_modelada.png: 255 en posiciones cuya Z de tapa se ajustó al plano, 0 en las demás. Excluir esos píxeles si se requiere inferencia usando únicamente XYZ reconstruido.
+
+MATLAB:
+S = load('xyz.mat','xyzPoints'); xyzPoints = S.xyzPoints;
+rgb = imread('rgb.png');
+validos = all(isfinite(xyzPoints),3) & imread('tapa_modelada.png') == 0;
+assert(isequal(size(xyzPoints),[1028 1730 3]));
+
+No hay predicción incluida: se validaron los archivos de entrada, no se ejecutó el código privado de inferencia. La copia XYZ es la geometría completa; el MAT es su proyección en una sola cámara.
